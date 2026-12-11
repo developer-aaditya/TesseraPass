@@ -17,7 +17,8 @@ class User(AbstractUser):
         db_index=True,
         help_text="Designates the User's role for access control and permissions.",
     )
-    username = None  # Remove the username field since we are using email as the unique identifier
+    # Remove the username field since we are using email as the unique identifier
+    username = None
     email = models.EmailField(
         unique=True,
         db_index=True,

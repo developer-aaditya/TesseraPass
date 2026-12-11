@@ -16,8 +16,8 @@ class IsOrganizer(permissions.BasePermission):
 
 class IsOwnerOrAdmin(permissions.BasePermission):
     """
-    Object-level permission to only allow owners of an object or admins to edit or delete it.
-    Assumes the model instance has an `organizer` or `user` attribute.
+    Object-level permission to only allow owners of an object or admins to edit
+    or delete it. Assumes the model instance has an `organizer` or `user` attribute.
     """
 
     def has_object_permission(self, request, view, obj):

@@ -15,7 +15,8 @@ TIER_PRICE_MULTIPLIERS = {
 def generate_event_seats(event: Event) -> int:
     """
     Bulk generates EventSeat rows for all physical seats in the event's venue.
-    The price for each EventSeat is calculated based on the seat's tier and the event's base price.
+    The price for each EventSeat is calculated based on the seat's tier and
+    the event's base price.
     """
     if event.event_seats.exists():
         raise ValueError("Event seats have already been generated for this event.")

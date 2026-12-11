@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from django.db import models
 
@@ -49,7 +48,10 @@ class Seat(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.venue.name} - [{self.section}] Row {self.row}{self.number} ({self.tier})"
+        return (
+            f"{self.venue.name} - [{self.section}] "
+            f"Row {self.row}{self.number} ({self.tier})"
+        )
 
 
 class Event(models.Model):
@@ -87,7 +89,8 @@ class Event(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.title} @ {self.venue.name} on {self.start_time.strftime('%Y-%m-%d %H:%M')}"
+        start = self.start_time.strftime("%Y-%m-%d %H:%M")
+        return f"{self.title} @ {self.venue.name} on {start}"
 
 
 # Model for linking events and seats
