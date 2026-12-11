@@ -1,0 +1,121 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ==========================================
+  # STAGE 1: LINT (Fast feedback, no DB needed)
+  # ==========================================
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Linting Tools
+        run: |
+          pip install ruff black
+
+      - name: Check Code Formatting (Black)
+        run: black --check backend/
+
+      - name: Run Ruff Linter
+        run: ruff check backend/
+
+  # ==========================================
+  # STAGE 2: TEST (Runs with Postgres & Redis)
+  # ==========================================
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tessera_user
+          POSTGRES_PASSWORD: tessera
+          POSTGRES_DB: tessera_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements/dev.txt
+
+      - name: Verify No Missing Migrations
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+          POSTGRES_USER: tessera_user
+          POSTGRES_PASSWORD: tessera
+          POSTGRES_DB: tessera_test
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+        run: |
+          cd backend
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run Test Suite with Coverage
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.dev
+          POSTGRES_USER: tessera_user
+          POSTGRES_PASSWORD: tessera
+          POSTGRES_DB: tessera_test
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          pytest tests --cov=backend/apps --cov-report=xml
+
+  # ==========================================
+  # STAGE 3: DEPLOY (Only triggers on main branch)
+  # ==========================================
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Production Docker Image
+        run: |
+          docker build -t tesserapass-backend:latest ./backend
+
+      - name: Deploy Placeholder
+        run: |
+          echo "Deploying to production (e.g. Render / Railway / VPS / AWS)..."
+          # Here you add deployment hooks (e.g., curl -X POST $RENDER_DEPLOY_HOOK)

@@ -1,0 +1,93 @@
+# ==========================================
+# Secrets & Local Environment Variables
+# ==========================================
+.env
+.env.local
+.env.dev
+.env.prod
+.env.*.local
+*.pem
+*.key
+*.crt
+
+# ==========================================
+# Python Virtual Environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+
+# ==========================================
+# Python Bytecode & Cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ==========================================
+# Django Specific Output & Media
+# ==========================================
+backend/staticfiles/
+backend/media/
+db.sqlite3
+db.sqlite3-journal
+local_settings.py
+*.log
+
+# ==========================================
+# Celery & Task Files
+# ==========================================
+celerybeat-schedule
+celerybeat.pid
+
+# ==========================================
+# Testing & Code Quality
+# ==========================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ruff_cache/
+.mypy_cache/
+.tox/
+
+# ==========================================
+# Frontend Node/React Dependencies (for future UI)
+# ==========================================
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+frontend/.next/
+frontend/coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ==========================================
+# IDEs & Operating System Files
+# ==========================================
+.vscode/
+.idea/
+*.suo
+*.user
+*.userossc
+*.sln.docstates
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ==========================================
+# Temporary Files & Scratch Pads
+# ==========================================
+*.tmp
+*.bak
+*.swp
+*.swo
+scratch/
